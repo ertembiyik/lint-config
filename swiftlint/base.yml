@@ -18,7 +18,7 @@ custom_rules:
     name: "print or NSLog in shipped code"
     # A test target's folder: Tests/, AppTests/, AppUITests/.
     excluded: "/\\w*Tests/"
-    regex: "\\b(print|debugPrint|dump|NSLog)\\("
+    regex: "\\b(print|debugPrint|dump|NSLog)\\s*\\("
     match_kinds:
       - identifier
     message: "print and NSLog reach the device console in release builds, unstructured and unredacted. Log through an os.Logger category with explicit privacy, or delete the line. A deliberate print carries `// swiftlint:disable:next print_in_sources - <reason>`."
@@ -38,7 +38,7 @@ custom_rules:
 
   async_after_delay:
     name: "asyncAfter delay"
-    regex: "\\.asyncAfter\\s*\\("
+    regex: "\\.asyncAfter\\b"
     match_kinds:
       - identifier
     message: "A delay that makes code work is a race left in place. Fix the ordering: run the work in the callback, completion or state change it waits for. When the delay is product behaviour (a toast's lifetime), await Task.sleep in a Task you own and cancel, or keep this call under `// swiftlint:disable:next async_after_delay - <reason>`."
@@ -46,8 +46,9 @@ custom_rules:
 
   unchecked_sendable_without_safety:
     name: "@unchecked Sendable without a SAFETY comment"
-    # The SAFETY comment sits on the line above or at the end of the same line.
-    regex: "(?<!//\\s?SAFETY:[^\\n]{1,300}\\n[^\\n]{0,300})@unchecked\\s+Sendable\\b(?![^\\n]*//\\s*SAFETY:)"
+    # A `// SAFETY: <reason>` comment line directly above the declaration (attribute and wrapped header lines may sit
+    # between, but no blank line, brace or other unsafe declaration), or at the end of the same line.
+    regex: "(?<!(?:^|\\n)[ \\t]{0,40}//[ \\t]{0,4}SAFETY:[ \\t]{0,4}\\S[^\\n]{0,300}\\n(?:(?![^\\n]{0,300}(?:@unchecked|nonisolated[ \\t]{0,4}\\())[ \\t]{0,40}[^\\s{}][^\\n{}]{0,300}\\n){0,5}[^\\n]{0,300})@unchecked\\s+Sendable\\b(?![^\\n\"]*//[ \\t]*SAFETY:[ \\t]*\\S)"
     match_kinds:
       - attribute.builtin
       - typeidentifier
@@ -56,7 +57,7 @@ custom_rules:
 
   nonisolated_unsafe_without_safety:
     name: "nonisolated(unsafe) without a SAFETY comment"
-    regex: "(?<!//\\s?SAFETY:[^\\n]{1,300}\\n[^\\n]{0,300})nonisolated\\s*\\(\\s*unsafe\\s*\\)(?![^\\n]*//\\s*SAFETY:)"
+    regex: "(?<!(?:^|\\n)[ \\t]{0,40}//[ \\t]{0,4}SAFETY:[ \\t]{0,4}\\S[^\\n]{0,300}\\n(?:(?![^\\n]{0,300}(?:@unchecked|nonisolated[ \\t]{0,4}\\())[ \\t]{0,40}[^\\s{}][^\\n{}]{0,300}\\n){0,5}[^\\n]{0,300})nonisolated\\s*\\(\\s*unsafe\\s*\\)(?![^\\n\"]*//[ \\t]*SAFETY:[ \\t]*\\S)"
     excluded_match_kinds:
       - comment
       - comment.mark
@@ -105,9 +106,9 @@ custom_rules:
 
   pinlayout_left_right:
     name: "PinLayout left or right"
-    # A chain call on its own line or after `.pin` on the same line, a relative edge or anchor, an alignment, a text
+    # A call in a `.pin` chain (on its line or a wrapped line below), a relative edge or anchor, an alignment, a text
     # alignment.
-    regex: "(?:^\\s*|(?<=\\.pin\\b[^\\n]{0,200}))\\.(left|right|marginLeft|marginRight|topLeft|topRight|centerLeft|centerRight|bottomLeft|bottomRight)\\(|\\b(edge\\.(left|right)|anchor\\.(top|center|bottom)(Left|Right))\\b|(?<=aligned: |justify\\()\\.(left|right)\\b|\\btextAlignment\\s*=\\s*\\.(left|right)\\b"
+    regex: "(?<=\\.pin\\b[^\\n]{0,200}(?:\\n[ \\t]{0,40}\\.[^\\n]{0,200}){0,10}(?:\\n[ \\t]{0,40})?)\\.(left|right|marginLeft|marginRight|topLeft|topRight|centerLeft|centerRight|bottomLeft|bottomRight)\\(|\\b(edge\\.(left|right)|anchor\\.(top|center|bottom)(Left|Right))\\b|(?<=aligned:\\s{0,40}|justify\\(\\s{0,40})\\.(left|right)\\b|\\btextAlignment\\s*=\\s*\\.(left|right)\\b"
     match_kinds:
       - identifier
     message: "PinLayout's left and right, and a text alignment of .left or .right, stay put right to left. Use start and end (marginStart/marginEnd, before/after(of:), edge.start/end, the Start/End anchors) and .natural alignment. A placement that's truly physical (a pager's pages, a swipe's own side, a field that reads left to right) sits between `// swiftlint:disable pinlayout_left_right - <reason>` and `// swiftlint:enable pinlayout_left_right`."
