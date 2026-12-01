@@ -49,7 +49,7 @@ function markedLines(file: string): Array<number> {
 
 function fixtures(directory: string): Array<string> {
   return readdirSync(join(root, directory), { recursive: true, encoding: "utf8" })
-    .filter((path) => /^(bad|good)\.(swift|tsx?)$/.test(basename(path)))
+    .filter((path) => /^(bad|good)\.(swift|tsx?|cts)$/.test(basename(path)))
     .map((path) => join(directory, path))
     .sort();
 }
@@ -61,9 +61,9 @@ function check(directory: string, violations: Array<Violation>): void {
     const inFile = violations.filter((v) => v.file === file);
 
     if (basename(file).startsWith("bad")) {
-      test(`${rule} fires on every marked line of ${file}`, () => {
-        const lines = inFile.filter((v) => v.rule === rule).map((v) => v.line);
-        expect([...new Set(lines)].sort((a, b) => a - b)).toEqual(markedLines(file));
+      test(`${rule} fires once on every marked line of ${file}, and nothing else fires`, () => {
+        const found = inFile.map((v) => `${v.line} ${v.rule}`).sort();
+        expect(found).toEqual(markedLines(file).map((line) => `${line} ${rule}`).sort());
       });
     } else {
       test(`${file} is clean`, () => {
