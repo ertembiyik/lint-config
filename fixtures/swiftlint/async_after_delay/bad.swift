@@ -6,4 +6,10 @@ func reload() {
     }
 }
 
+func reloadLater() {
+    DispatchQueue.main.asyncAfter /* settle */ (deadline: .now() + 0.3) { // ✗
+        reloadData()
+    }
+}
+
 func reloadData() {}

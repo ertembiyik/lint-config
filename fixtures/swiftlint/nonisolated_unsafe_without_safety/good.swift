@@ -6,3 +6,7 @@ final class Box {
     nonisolated func read() {}
 }
 // nonisolated(unsafe) in a comment stays quiet
+
+// SAFETY: written once at launch before any task starts.
+@MainActor
+nonisolated(unsafe) var attributed = 0
