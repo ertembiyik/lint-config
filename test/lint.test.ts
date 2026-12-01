@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
-const root = join(import.meta.dir, "..");
+const root = realpathSync(join(import.meta.dir, ".."));
 const marker = "// ✗";
 
 type Violation = { file: string; line: number; rule: string };
@@ -19,21 +19,23 @@ function run(command: Array<string>): string {
 function swiftlintViolations(): Array<Violation> {
   const output = run([
     "swiftlint", "lint", "--no-cache", "--quiet", "--reporter", "json",
-    "--config", "swiftlint/base.yml", "test/swiftlint",
+    "--config", "swiftlint/base.yml", "fixtures/swiftlint",
   ]);
   const parsed: Array<{ file: string; line: number; rule_id: string }> = JSON.parse(output);
-  return parsed.map((v) => ({ file: relative(root, v.file), line: v.line, rule: v.rule_id }));
+  // SwiftLint drops the /private prefix of a macOS temp path, so compare real paths.
+  return parsed.map((v) => ({ file: relative(root, realpathSync(v.file)), line: v.line, rule: v.rule_id }));
 }
 
 function oxlintViolations(): Array<Violation> {
   const output = run([
-    process.execPath, join(root, "node_modules/oxlint/bin/oxlint"), "--format", "json", "-c", "oxlint/base.json", "test/oxlint",
+    process.execPath, join(root, "node_modules/oxlint/bin/oxlint"), "--format", "json", "-c", "oxlint/base.json", "fixtures/oxlint",
   ]);
   const parsed: { diagnostics: Array<{ code: string; filename: string; labels: Array<{ span: { line: number } }> }> } =
     JSON.parse(output);
   return parsed.diagnostics.map((d) => ({
     file: d.filename,
-    line: d.labels[0]?.span.line ?? 0,
+    // The last label points at the offending code; earlier ones give context, such as the enclosing function.
+    line: d.labels.at(-1)?.span.line ?? 0,
     // "typescript(no-floating-promises)" -> "typescript/no-floating-promises", "eslint(no-console)" -> "no-console"
     rule: d.code.replace(/^eslint\((.*)\)$/, "$1").replace(/^(\w+)\((.*)\)$/, "$1/$2"),
   }));
@@ -47,7 +49,7 @@ function markedLines(file: string): Array<number> {
 
 function fixtures(directory: string): Array<string> {
   return readdirSync(join(root, directory), { recursive: true, encoding: "utf8" })
-    .filter((path) => /^(bad|good)\.(swift|ts)$/.test(basename(path)))
+    .filter((path) => /^(bad|good)\.(swift|tsx?)$/.test(basename(path)))
     .map((path) => join(directory, path))
     .sort();
 }
@@ -72,9 +74,9 @@ function check(directory: string, violations: Array<Violation>): void {
 }
 
 describe("swiftlint/base.yml", () => {
-  check("test/swiftlint", swiftlintViolations());
+  check("fixtures/swiftlint", swiftlintViolations());
 });
 
 describe("oxlint/base.json", () => {
-  check("test/oxlint", oxlintViolations());
+  check("fixtures/oxlint", oxlintViolations());
 });
