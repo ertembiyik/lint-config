@@ -10,7 +10,9 @@ oxlint/base.json
   @nkzw/oxlint-config 4.1.0 (https://github.com/nkzw-tech/oxlint-config),
   Copyright (c) 2026 Nakazawa Tech, MIT (licenses/nkzw-oxlint-config.txt).
   Changes: resolved to static JSON; rules from JavaScript plugins (@nkzw, quality,
-  no-only-tests) removed; ignorePatterns removed; anti-slop rules added.
+  no-only-tests) removed; ignorePatterns removed; style-only rules removed; test
+  overrides widened; rule options changed; anti-slop rules added. The file carries
+  this notice at its top.
 
   The added no-restricted-properties entries (Reflect.apply, Reflect.get, module
   mocking) follow rules of anti-slop (https://github.com/dmmulroy/anti-slop, MIT),
@@ -20,6 +22,6 @@ swiftlint/base.yml
   superseded_swiftui_api and the SAFETY-comment rules adapt the SwiftLint preset of
   swift-anti-slop (https://github.com/SylvainJ66/swift-anti-slop), Copyright (c) 2026
   SylvainJ66, MIT (licenses/swift-anti-slop.txt), as does the choice of the
-  force_unwrapping, unhandled_throwing_task and async_without_await opt-in rules.
+  force_unwrapping and async_without_await opt-in rules.
   unchecked_sendable_without_safety also follows no_unchecked_sendable in Airbnb's
   Swift style guide (https://github.com/airbnb/swift, MIT).
