@@ -12,7 +12,7 @@ Shared lint rules for Swift (SwiftLint) and TypeScript (oxlint). Each rule catch
 In the project's `.swiftlint.yml`:
 
 ```yaml
-parent_config: https://raw.githubusercontent.com/ertembiyik/lint-config/v0.1.1/swiftlint/base.yml
+parent_config: https://raw.githubusercontent.com/ertembiyik/lint-config/v0.1.2/swiftlint/base.yml
 ```
 
 SwiftLint fetches the file on each run and caches it in `.swiftlint/RemoteConfigCache` next to where it runs, adding that folder to `.gitignore`. Offline, it uses the cache; the first run needs the network. `remote_timeout` and `remote_timeout_if_cached` set the fetch timeouts (2 s and 1 s by default).
@@ -36,7 +36,7 @@ disabled_rules:
 ### TypeScript
 
 ```sh
-bun add -d oxlint oxlint-tsgolint github:ertembiyik/lint-config#v0.1.1
+bun add -d oxlint oxlint-tsgolint github:ertembiyik/lint-config#v0.1.2
 ```
 
 `.oxlintrc.json`:
@@ -62,7 +62,7 @@ Run `oxlint`. The base turns on type-aware rules (`options.typeAware`), which ne
 
 Test files (`*.test.ts`, `*.spec.ts` and the like, and anything under `test/`, `tests/`, `e2e/` or `__tests__/`) relax the rules that fight assertions on parsed data: the `no-unsafe-*` family, `no-non-null-assertion`, `await-thenable` (bun:test types `.rejects` as non-thenable), `consistent-function-scoping` and `only-throw-error`.
 
-`no-misused-promises` lets a JSX attribute take an async handler (`onClick={async () => …}`) and still checks every other place a void return is expected.
+`no-misused-promises` lets a JSX attribute take an async handler (`onClick={async () => …}`) and still checks every other place a void return is expected. `no-require-imports` allows `import x = require("x")`, the typed form a `.cts` file under `verbatimModuleSyntax` needs.
 
 Style is the formatter's job, so the base has no rule that only picks between equivalent spellings (`curly`, `array-type`, `object-shorthand`, `numeric-separators-style` and the like).
 
