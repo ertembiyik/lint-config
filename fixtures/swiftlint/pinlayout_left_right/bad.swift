@@ -3,6 +3,7 @@ import UIKit
 func layout(view: UIView, label: UILabel, other: UIView) {
     view.pin
         .top()
+        // A comment inside the chain keeps it a chain.
         .left(16) // ✗
         .marginRight(8) // ✗
     view.pin.top().right(16) // ✗
