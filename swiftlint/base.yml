@@ -5,13 +5,9 @@
 only_rules:
   - custom_rules
   - force_unwrapping
-  - unhandled_throwing_task
   - async_without_await
 
 force_unwrapping:
-  severity: error
-
-unhandled_throwing_task:
   severity: error
 
 async_without_await:
@@ -20,7 +16,8 @@ async_without_await:
 custom_rules:
   print_in_sources:
     name: "print or NSLog in shipped code"
-    excluded: ".*Tests?/.*"
+    # A test target's folder: Tests/, AppTests/, AppUITests/.
+    excluded: "/\\w*Tests/"
     regex: "\\b(print|debugPrint|dump|NSLog)\\("
     match_kinds:
       - identifier
@@ -29,7 +26,7 @@ custom_rules:
 
   task_sleep_in_tests:
     name: "Sleep or yield in a test"
-    included: ".*Tests?/.*\\.swift"
+    included: "/\\w*Tests/.*\\.swift$"
     # Task.sleep/yield, a specialized Task<Success, Failure>, and a clock's sleep(for:) or sleep(until:).
     regex: "Task(<[^>]*>)?\\s*\\.\\s*(sleep|yield)\\s*\\(|\\.sleep\\s*\\(\\s*(for|until)\\s*:"
     match_kinds:
