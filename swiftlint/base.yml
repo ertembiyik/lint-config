@@ -106,9 +106,9 @@ custom_rules:
 
   pinlayout_left_right:
     name: "PinLayout left or right"
-    # A call in a `.pin` chain (on its line or a wrapped line below), a relative edge or anchor, an alignment, a text
+    # A call in a `.pin` chain (on its line or a wrapped line below, comment lines allowed), a relative edge or anchor, an alignment, a text
     # alignment.
-    regex: "(?<=\\.pin\\b[^\\n]{0,200}(?:\\n[ \\t]{0,40}\\.[^\\n]{0,200}){0,10}(?:\\n[ \\t]{0,40})?)\\.(left|right|marginLeft|marginRight|topLeft|topRight|centerLeft|centerRight|bottomLeft|bottomRight)\\(|\\b(edge\\.(left|right)|anchor\\.(top|center|bottom)(Left|Right))\\b|(?<=aligned:\\s{0,40}|justify\\(\\s{0,40})\\.(left|right)\\b|\\btextAlignment\\s*=\\s*\\.(left|right)\\b"
+    regex: "(?<=\\.pin\\b[^\\n]{0,200}(?:\\n[ \\t]{0,40}(?:\\.|//)[^\\n]{0,200}){0,10}(?:\\n[ \\t]{0,40})?)\\.(left|right|marginLeft|marginRight|topLeft|topRight|centerLeft|centerRight|bottomLeft|bottomRight)\\(|\\b(edge\\.(left|right)|anchor\\.(top|center|bottom)(Left|Right))\\b|(?<=aligned:\\s{0,40}|justify\\(\\s{0,40})\\.(left|right)\\b|\\btextAlignment\\s*=\\s*\\.(left|right)\\b"
     match_kinds:
       - identifier
     message: "PinLayout's left and right, and a text alignment of .left or .right, stay put right to left. Use start and end (marginStart/marginEnd, before/after(of:), edge.start/end, the Start/End anchors) and .natural alignment. A placement that's truly physical (a pager's pages, a swipe's own side, a field that reads left to right) sits between `// swiftlint:disable pinlayout_left_right - <reason>` and `// swiftlint:enable pinlayout_left_right`."
