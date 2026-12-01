@@ -9,5 +9,5 @@
     "jsx": "preserve",
     "types": ["bun"]
   },
-  "include": ["**/*.ts", "**/*.tsx"]
+  "include": ["**/*.ts", "**/*.tsx", "**/*.cts"]
 }
