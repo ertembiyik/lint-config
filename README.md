@@ -12,7 +12,7 @@ Shared lint rules for Swift (SwiftLint) and TypeScript (oxlint). Each rule catch
 In the project's `.swiftlint.yml`:
 
 ```yaml
-parent_config: https://raw.githubusercontent.com/ertembiyik/lint-config/v0.2.0/swiftlint/base.yml
+parent_config: https://raw.githubusercontent.com/ertembiyik/lint-config/v0.2.1/swiftlint/base.yml
 ```
 
 SwiftLint fetches the file on each run and caches it in `.swiftlint/RemoteConfigCache` next to where it runs, adding that folder to `.gitignore`. Offline, it uses the cache; the first run needs the network. `remote_timeout` and `remote_timeout_if_cached` set the fetch timeouts (2 s and 1 s by default).
@@ -36,7 +36,7 @@ disabled_rules:
 ### TypeScript
 
 ```sh
-bun add -d oxlint oxlint-tsgolint github:ertembiyik/lint-config#v0.2.0
+bun add -d oxlint oxlint-tsgolint github:ertembiyik/lint-config#v0.2.1
 ```
 
 `.oxlintrc.json`:
