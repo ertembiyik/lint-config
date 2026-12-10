@@ -117,7 +117,7 @@ custom_rules:
   noise_comment:
     name: "Comment without a reason tag"
     # A line comment's own // (not one inside a string or an earlier comment on the line), or a /* */ block comment.
-    regex: "(?:(?<![^\\s])//(?<=(?:^|\\n)[^\\n\"/]{0,300}(?:(?:\"[^\\n\"]{0,300}\"|/(?!/))[^\\n\"/]{0,300}){0,10}//)(?!/)(?![ \\t]*(?:(?:SAFETY|INVARIANT|WORKAROUND|SOURCE):[ \\t]*[^\\s/]|MARK:|swiftlint:(?:enable\\b|disable(?::(?:next|this|previous))?[ \\t][^\\n]*?[ \\t]-[ \\t]*\\S)|swiftformat:|periphery:ignore|[^\\n]*(?:Copyright|License|SPDX)))[^\\n]*|/\\*(?<=(?:^|\\n)[^\\n\"/]{0,300}(?:(?:\"[^\\n\"]{0,300}\"|/(?!/))[^\\n\"/]{0,300}){0,10}/\\*)(?!\\*)(?!(?:(?!\\*/)[\\s\\S]){0,5000}?(?:Copyright|License|SPDX))[\\s\\S]*?\\*/)"
+    regex: "(?:(?<![^\\s])//(?<=(?:^|\\n)[^\\n\"/]{0,300}(?:(?:\"[^\\n\"]{0,300}\"|/(?!/))[^\\n\"/]{0,300}){0,10}//)(?!/)(?![ \\t]*(?:(?:SAFETY|INVARIANT|WORKAROUND|SOURCE):[ \\t]*[^\\s/]|MARK:|swiftlint:(?:enable\\b|disable(?::(?:next|this|previous))?[ \\t][^\\n]*?[ \\t]-[ \\t]*\\S)|swiftformat:|periphery:ignore|swift-tools-version:|[^\\n]*(?:Copyright|License|SPDX)))[^\\n]*|/\\*(?<=(?:^|\\n)[^\\n\"/]{0,300}(?:(?:\"[^\\n\"]{0,300}\"|/(?!/))[^\\n\"/]{0,300}){0,10}/\\*)(?!\\*)(?!(?:(?!\\*/)[\\s\\S]){0,5000}?(?:Copyright|License|SPDX))[\\s\\S]*?\\*/)"
     match_kinds:
       - comment
       - comment.mark

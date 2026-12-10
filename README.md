@@ -108,7 +108,7 @@ With `noUncheckedIndexedAccess`, `values[i]` is `T | undefined`. The base bans `
 - one line that starts with a reason tag and says the reason: `// INVARIANT:`, `// SAFETY:`, `// WORKAROUND:` or `// SOURCE:` (where a measured constant comes from);
 - license headers: a comment that mentions `Copyright`, `License` or `SPDX`;
 - lint directives with a reason: `// swiftlint:disable… <rules> - <reason>`, `// oxlint-disable… <rules> -- <reason>`, and their `enable` lines;
-- other tool directives: `swiftformat:` and `periphery:ignore` in Swift; `@ts-` (which `ban-ts-comment` judges), `/// <reference>`, `@__PURE__`, `@vite-ignore`, `webpack…:`, coverage and `prettier-ignore` comments in TypeScript.
+- other tool directives: `swiftformat:`, `periphery:ignore` and a package manifest's `swift-tools-version:` in Swift; `@ts-` (which `ban-ts-comment` judges), `/// <reference>`, `@__PURE__`, `@vite-ignore`, `webpack…:`, coverage and `prettier-ignore` comments in TypeScript.
 
 Anything else should be a name, a type or a fix. A tag covers its own line only: a reason that needs a paragraph belongs in the commit message or the doc comment. The SwiftLint rule reads a `//` as a comment when it follows whitespace and isn't inside a string, so a comment glued to code (`foo()// note`) passes.
 
