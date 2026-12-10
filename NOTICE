@@ -11,7 +11,8 @@ oxlint/base.json
   Copyright (c) 2026 Nakazawa Tech, MIT (licenses/nkzw-oxlint-config.txt).
   Changes: resolved to static JSON; rules from JavaScript plugins (@nkzw, quality,
   no-only-tests) removed; ignorePatterns removed; style-only rules removed; test
-  overrides widened; rule options changed; anti-slop rules added. The file carries
+  overrides widened; rule options changed; anti-slop rules added; this project's own
+  noise-comment plugin (oxlint/plugins/lint-config.mjs) loaded. The file carries
   this notice at its top.
 
   The added no-restricted-properties entries (Reflect.apply, Reflect.get, module
