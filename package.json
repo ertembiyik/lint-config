@@ -11,6 +11,7 @@
     "NOTICE"
   ],
   "scripts": {
+    "lint": "oxlint -c oxlint/base.json test oxlint/plugins",
     "test": "bun test"
   },
   "devDependencies": {

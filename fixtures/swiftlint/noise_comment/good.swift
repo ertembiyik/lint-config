@@ -25,11 +25,17 @@ final class Cache {
     // WORKAROUND: UIKit drops the first layout pass offscreen (FB13579), so lay out on appear.
     func layout() {}
 
+    // SOURCE: https://developer.apple.com/documentation/uikit/uiview/layoutsubviews()
+    let measuredHeight = 44.0
+
     // SAFETY: called only from the main actor's run loop.
     func flush() {
         let url = "https://example.com" // SOURCE: the API's documented host.
         let path = "// not a comment"
-        _ = (url, path)
+        let template = """
+            // a line inside a multi-line string
+            """
+        _ = (url, path, template)
     }
 
     // swiftlint:disable:next force_unwrapping - the literal is a valid URL

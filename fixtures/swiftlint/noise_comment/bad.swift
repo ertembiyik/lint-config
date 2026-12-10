@@ -12,6 +12,9 @@ final class Cache {
         _ = url
     }
 
+    // see https://example.com/cache // ✗
+    func evict() {}
+
     // SAFETY: // ✗
     func flush() {}
 
