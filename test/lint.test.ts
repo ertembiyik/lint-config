@@ -37,7 +37,7 @@ function oxlintViolations(): Array<Violation> {
     // The last label points at the offending code; earlier ones give context, such as the enclosing function.
     line: d.labels.at(-1)?.span.line ?? 0,
     // "typescript(no-floating-promises)" -> "typescript/no-floating-promises", "eslint(no-console)" -> "no-console"
-    rule: d.code.replace(/^eslint\((.*)\)$/, "$1").replace(/^(\w+)\((.*)\)$/, "$1/$2"),
+    rule: d.code.replace(/^eslint\((.*)\)$/, "$1").replace(/^([\w-]+)\((.*)\)$/, "$1/$2"),
   }));
 }
 
@@ -54,11 +54,12 @@ function fixtures(directory: string): Array<string> {
     .sort();
 }
 
-function check(directory: string, violations: Array<Violation>): void {
+// Other rules' fixtures use comments as test data, and the `// ✗` marker is itself a comment.
+function check(directory: string, commentRule: string, violations: Array<Violation>): void {
   for (const file of fixtures(directory)) {
     // The rule is the fixture's top folder under the linter's directory; "__" stands for "/".
     const rule = relative(directory, dirname(file)).split("/")[0]?.replace("__", "/") ?? "";
-    const inFile = violations.filter((v) => v.file === file);
+    const inFile = violations.filter((v) => v.file === file && (v.rule !== commentRule || rule === commentRule));
 
     if (basename(file).startsWith("bad")) {
       test(`${rule} fires once on every marked line of ${file}, and nothing else fires`, () => {
@@ -74,9 +75,9 @@ function check(directory: string, violations: Array<Violation>): void {
 }
 
 describe("swiftlint/base.yml", () => {
-  check("fixtures/swiftlint", swiftlintViolations());
+  check("fixtures/swiftlint", "noise_comment", swiftlintViolations());
 });
 
 describe("oxlint/base.json", () => {
-  check("fixtures/oxlint", oxlintViolations());
+  check("fixtures/oxlint", "lint-config/noise-comment", oxlintViolations());
 });

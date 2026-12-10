@@ -113,3 +113,14 @@ custom_rules:
       - identifier
     message: "PinLayout's left and right, and a text alignment of .left or .right, stay put right to left. Use start and end (marginStart/marginEnd, before/after(of:), edge.start/end, the Start/End anchors) and .natural alignment. A placement that's truly physical (a pager's pages, a swipe's own side, a field that reads left to right) sits between `// swiftlint:disable pinlayout_left_right - <reason>` and `// swiftlint:enable pinlayout_left_right`."
     severity: error
+
+  noise_comment:
+    name: "Comment without a reason tag"
+    # A line comment's own // (not one inside a string or an earlier comment on the line), or a /* */ block comment.
+    regex: "(?<=(?:^|\\n)[^\\n\"/]{0,300}(?:(?:\"[^\\n\"]{0,300}\"|/(?!/))[^\\n\"/]{0,300}){0,10})(?:(?<![^\\s])//(?!/)(?![ \\t]*(?:(?:SAFETY|INVARIANT|WORKAROUND|SOURCE):[ \\t]*[^\\s/]|MARK:|swiftlint:(?:enable\\b|disable(?::(?:next|this|previous))?[ \\t][^\\n]*?[ \\t]-[ \\t]*\\S)|swiftformat:|periphery:ignore|[^\\n]*(?:Copyright|License|SPDX)))[^\\n]*|/\\*(?![*!])(?!(?:(?!\\*/)[\\s\\S]){0,5000}?(?:Copyright|License|SPDX))[\\s\\S]*?\\*/)"
+    match_kinds:
+      - comment
+      - comment.mark
+      - comment.url
+    message: "A comment goes stale and nothing checks it. Say it in a name or a type, fix the cause instead of explaining a workaround, or keep one line that starts with a reason tag: `// INVARIANT:`, `// SAFETY:`, `// WORKAROUND:` or `// SOURCE:`. Doc comments, `// MARK:`, license headers and `// swiftlint:disable… - <reason>` lines stay."
+    severity: error
