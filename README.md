@@ -3,7 +3,7 @@
 Shared lint rules for Swift (SwiftLint) and TypeScript (oxlint). Each rule catches one class of sloppy code that agents and people tend to write, fails as an error, and its message says what to write instead.
 
 - `swiftlint/base.yml`: custom rules plus a few opt-in SwiftLint rules. Built-in style rules stay off; a formatter owns style.
-- `oxlint/base.json`: [@cloudflare/oxlint-config](https://github.com/cloudflare/oxlint-config) inlined as JSON, plus anti-slop rules built from oxlint's own rules. No JavaScript plugins.
+- `oxlint/base.json`: [@cloudflare/oxlint-config](https://github.com/cloudflare/oxlint-config) inlined as JSON, plus anti-slop rules built from oxlint's own rules. One rule oxlint can't express, `lint-config/noise-comment`, lives in `oxlint/plugins/lint-config.mjs`, a JavaScript plugin with no dependencies.
 
 ## Adopt
 
@@ -99,11 +99,24 @@ With `noUncheckedIndexedAccess`, `values[i]` is `T | undefined`. The base bans `
 - Give a fallback where one is correct: `values[i] ?? 0`.
 - In a measured hot loop over typed arrays, where a check per read costs, turn `typescript/no-non-null-assertion` off for that one file in `overrides` with a reason.
 
+## Comments
+
+`noise_comment` (SwiftLint) and `lint-config/noise-comment` (oxlint) fail every code comment except:
+
+- doc comments: `///` and `/** */` in Swift, JSDoc `/** */` in TypeScript;
+- `// MARK:` lines;
+- one line that starts with a reason tag and says the reason: `// INVARIANT:`, `// SAFETY:`, `// WORKAROUND:` or `// SOURCE:` (where a measured constant comes from);
+- license headers: a comment that mentions `Copyright`, `License` or `SPDX`;
+- lint directives with a reason: `// swiftlint:disable… <rules> - <reason>`, `// oxlint-disable… <rules> -- <reason>`, and their `enable` lines;
+- other tool directives: `swiftformat:` and `periphery:ignore` in Swift; `@ts-` (which `ban-ts-comment` judges), `/// <reference>`, `@__PURE__`, `@vite-ignore`, `webpack…:`, coverage and `prettier-ignore` comments in TypeScript.
+
+Anything else should be a name, a type or a fix. A tag covers its own line only: a reason that needs a paragraph belongs in the commit message or the doc comment. The SwiftLint rule reads a `//` as a comment when it follows whitespace and isn't inside a string, so a comment glued to code (`foo()// note`) passes.
+
 ## Add a rule
 
-1. Add the rule to `swiftlint/base.yml` or `oxlint/base.json` with severity `error`. For SwiftLint, write a `message` that names the fix: what to write instead, and the `swiftlint:disable` line with a reason for the case where the pattern is intended. For oxlint, prefer a rule whose help text names the fix, or `no-restricted-*` with a `message`.
+1. Add the rule to `swiftlint/base.yml` or `oxlint/base.json` with severity `error`. For SwiftLint, write a `message` that names the fix: what to write instead, and the `swiftlint:disable` line with a reason for the case where the pattern is intended. For oxlint, prefer a rule whose help text names the fix, or `no-restricted-*` with a `message`; only a rule no built-in rule can express goes in `oxlint/plugins/lint-config.mjs`.
 2. Add `fixtures/swiftlint/<rule>/` or `fixtures/oxlint/<rule>/` (`__` stands for `/`, as in `typescript__no-floating-promises`) holding `bad.swift`/`bad.ts`, where every line that must fire ends with `// ✗`, and `good.swift`/`good.ts`/`good.tsx`, which must be clean under the whole config. A rule scoped by path puts its fixtures under a matching folder, such as `fixtures/swiftlint/task_sleep_in_tests/Tests/`.
-3. Run `bun test`. It needs `swiftlint` on the `PATH`.
+3. Run `bun test`, which needs `swiftlint` on the `PATH`, and `bun run lint`, which lints this repo's own TypeScript with the base.
 
 ## Versions
 
@@ -122,6 +135,8 @@ baseline: .swiftlint-baseline.json
 ```
 
 oxlint has no stable baseline. Turn a rule to `"warn"` for legacy paths in the project's `overrides`, or mark single lines with `// oxlint-disable-next-line <rule> -- <reason>`.
+
+For `noise_comment`, a baseline only hides comments that already went stale: delete or tag them in one cleanup change instead.
 
 ## License
 

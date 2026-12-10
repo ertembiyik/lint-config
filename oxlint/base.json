@@ -2,6 +2,7 @@
 // lint-config contributors: rules added, removed and reconfigured. See NOTICE and licenses/cloudflare-oxlint-config.txt.
 {
   "$schema": "../node_modules/oxlint/configuration_schema.json",
+  "jsPlugins": ["./plugins/lint-config.mjs"],
   "plugins": [
     "typescript",
     "import",
@@ -154,6 +155,7 @@
     "no-useless-escape": "error",
     "no-useless-rename": "error",
     "no-var": "error",
+    "lint-config/noise-comment": "error",
     "no-warning-comments": [
       "error",
       {

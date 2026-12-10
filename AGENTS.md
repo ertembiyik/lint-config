@@ -21,4 +21,4 @@ Shared SwiftLint and oxlint rules. `README.md` has the adoption snippets, rule a
 
 ## Changing this repo
 
-Every rule change comes with fixtures under `test/` (README, "Add a rule"), `bun test` passes, and a new tag follows semver as the README describes. Credit copied rules in `NOTICE`.
+Every rule change comes with fixtures under `fixtures/` (README, "Add a rule"), `bun test` and `bun run lint` pass, and a new tag follows semver as the README describes. Credit copied rules in `NOTICE`.

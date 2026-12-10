@@ -22,7 +22,7 @@ function swiftlintViolations(): Array<Violation> {
     "--config", "swiftlint/base.yml", "fixtures/swiftlint",
   ]);
   const parsed: Array<{ file: string; line: number; rule_id: string }> = JSON.parse(output);
-  // SwiftLint drops the /private prefix of a macOS temp path, so compare real paths.
+  // WORKAROUND: SwiftLint drops the /private prefix of a macOS temp path, so compare real paths.
   return parsed.map((v) => ({ file: relative(root, realpathSync(v.file)), line: v.line, rule: v.rule_id }));
 }
 
@@ -34,11 +34,15 @@ function oxlintViolations(): Array<Violation> {
     JSON.parse(output);
   return parsed.diagnostics.map((d) => ({
     file: d.filename,
-    // The last label points at the offending code; earlier ones give context, such as the enclosing function.
+    // INVARIANT: the last label points at the offending code; earlier ones give context, such as the enclosing function.
     line: d.labels.at(-1)?.span.line ?? 0,
-    // "typescript(no-floating-promises)" -> "typescript/no-floating-promises", "eslint(no-console)" -> "no-console"
-    rule: d.code.replace(/^eslint\((.*)\)$/, "$1").replace(/^(\w+)\((.*)\)$/, "$1/$2"),
+    rule: oxlintRuleName(d.code),
   }));
+}
+
+/** `typescript(no-floating-promises)` is `typescript/no-floating-promises`; `eslint(no-console)` is `no-console`. */
+function oxlintRuleName(code: string): string {
+  return code.replace(/^eslint\((.*)\)$/, "$1").replace(/^([\w-]+)\((.*)\)$/, "$1/$2");
 }
 
 function markedLines(file: string): Array<number> {
@@ -54,11 +58,14 @@ function fixtures(directory: string): Array<string> {
     .sort();
 }
 
-function check(directory: string, violations: Array<Violation>): void {
+/**
+ * Each fixture's rule is its top folder under `directory`, with `__` for `/`. `commentRule` counts only in its own
+ * fixtures: the others use comments as test data, and the `// ✗` marker is itself a comment.
+ */
+function check(directory: string, commentRule: string, violations: Array<Violation>): void {
   for (const file of fixtures(directory)) {
-    // The rule is the fixture's top folder under the linter's directory; "__" stands for "/".
     const rule = relative(directory, dirname(file)).split("/")[0]?.replace("__", "/") ?? "";
-    const inFile = violations.filter((v) => v.file === file);
+    const inFile = violations.filter((v) => v.file === file && (v.rule !== commentRule || rule === commentRule));
 
     if (basename(file).startsWith("bad")) {
       test(`${rule} fires once on every marked line of ${file}, and nothing else fires`, () => {
@@ -74,9 +81,9 @@ function check(directory: string, violations: Array<Violation>): void {
 }
 
 describe("swiftlint/base.yml", () => {
-  check("fixtures/swiftlint", swiftlintViolations());
+  check("fixtures/swiftlint", "noise_comment", swiftlintViolations());
 });
 
 describe("oxlint/base.json", () => {
-  check("fixtures/oxlint", oxlintViolations());
+  check("fixtures/oxlint", "lint-config/noise-comment", oxlintViolations());
 });
