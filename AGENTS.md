@@ -15,7 +15,6 @@ Shared SwiftLint and oxlint rules. `README.md` has the adoption snippets, rule a
 
 - SwiftLint 0.65.1 ignores `baseline` in a checkout under `/private` (realm/SwiftLint#6909), which includes `/tmp` worktrees. Lint there by passing files with the `/private` prefix removed, or lint from a checkout outside `/private`.
 - `--write-baseline` snapshots every current violation, so refreshing a baseline can grandfather new ones. Refresh only to drop fixed entries, and have CI reject added entries for existing rules.
-- The remote `parent_config` needs the network on the first run; SwiftLint caches it in `.swiftlint/RemoteConfigCache`, which must stay gitignored.
 - oxlint lints an `.astro` file's frontmatter and `<script>` blocks, not its template, and type-aware rules skip `.astro`.
 - Run `bun lint`/`oxlint` from the project's own folder: a parent repo's `package.json` script named `lint` shadows Bun's built-in.
 

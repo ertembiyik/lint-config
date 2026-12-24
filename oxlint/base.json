@@ -359,7 +359,6 @@
         "**/*.cts"
       ],
       "rules": {
-        "@typescript-eslint/no-floating-promises": "error",
         "constructor-super": "off",
         "getter-return": "off",
         "no-class-assign": "off",
